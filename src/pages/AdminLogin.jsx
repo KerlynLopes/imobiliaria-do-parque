@@ -1,21 +1,67 @@
 import './AdminLogin.css'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 function AdminLogin() {
 
+    const navigate = useNavigate()
     const [email, setEmail] = useState('')
 
-    function handleLogin(event) {
+    async function handleLogin(event) {
         event.preventDefault()
+
         if (email === '') {
             alert('Por favor, informe seu e-mail.')
             return
         }
+
         if (senha === '') {
             alert('Por favor, informe sua senha.')
             return
         }
-        alert('Formulário enviado!')
+
+        try {
+            // Primeiro, solicita o cookie de segurança do Sanctum
+            await fetch('http://localhost:8000/sanctum/csrf-cookie', {
+                credentials: 'include'
+            })
+
+            // Recupera o token CSRF armazenado no navegador
+            const cookie = document.cookie
+                .split('; ')
+                .find(linha => linha.startsWith('XSRF-TOKEN='))
+
+            const token = cookie
+                ? decodeURIComponent(cookie.split('=').slice(1).join('='))
+                : ''
+
+            // Envia as credenciais para o Laravel
+            const response = await fetch('http://localhost:8000/api/login', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-XSRF-TOKEN': token
+                },
+                body: JSON.stringify({
+                    email: email,
+                    password: senha
+                })
+            })
+
+            const dados = await response.json()
+
+            if (!response.ok) {
+                throw new Error(dados.mensagem || 'Erro ao realizar login.')
+            }
+            alert('Login realizado com sucesso!')
+            navigate('/admin/imoveis')
+
+        } catch (erro) {
+            console.error('Erro no login:', erro)
+            alert(erro.message || 'Não foi possível conectar ao servidor.')
+        }
     }
 
     const [senha, setSenha] = useState('')
