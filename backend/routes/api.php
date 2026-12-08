@@ -33,4 +33,11 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
 
     Route::delete('/imoveis/{id}', [ImovelController::class, 'destroy']);
 
+    // Lixeira
+Route::get('/imoveis/lixeira', [ImovelController::class, 'lixeira']);
+
+Route::post('/imoveis/{id}/restaurar', [ImovelController::class, 'restaurar']);
+
+Route::delete('/imoveis/{id}/permanente', [ImovelController::class, 'excluirPermanentemente']);
+
 });

@@ -23,12 +23,20 @@ function Footer() {
 
                 <div className="footer-links">
                     <h3>Navegação</h3>
-                    <a href="#">Início</a>
-                    <a href="#">Comprar</a>
-                    <a href="#">Alugar</a>
+
+                    <Link to="/">Início</Link>
+
+                    <Link to="/?finalidade=venda">
+                        Comprar
+                    </Link>
+
+                    <Link to="/?finalidade=aluguel">
+                        Alugar
+                    </Link>
+
                     <Link to="/admin" className="admin-link">
-    Área administrativa
-</Link>
+                        Área administrativa
+                    </Link>
                 </div>
 
             </div>

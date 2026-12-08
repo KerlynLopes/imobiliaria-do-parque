@@ -8,6 +8,7 @@ import AdminLogin from './pages/AdminLogin'
 import PropertyDetails from './pages/PropertyDetails'
 import AdminPropertyForm from './pages/AdminPropertyForm'
 import AdminProperties from './pages/AdminProperties'
+import AdminPropertyEdit from './pages/AdminPropertyEdit'
 
 function LayoutPublico() {
     return (
@@ -26,6 +27,8 @@ function App() {
             <Route path="/admin" element={<AdminLogin />} />
             <Route path="/admin/imoveis/novo" element={<AdminPropertyForm />} />
             <Route path="/admin/imoveis" element={<AdminProperties />} />
+            <Route path="/admin/imoveis/editar/:id" element={<AdminPropertyEdit />}
+/>
 
             {/* Área pública */}
             <Route element={<LayoutPublico />}>

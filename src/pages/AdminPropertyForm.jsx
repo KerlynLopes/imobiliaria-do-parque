@@ -18,33 +18,64 @@ function AdminPropertyForm() {
         descricao: ''
     })
 
-    function cadastrarImovel(e) {
-    e.preventDefault()
 
-    fetch('http://127.0.0.1:8000/api/imoveis', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        },
-        body: JSON.stringify(imovel)
-    })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Erro ao cadastrar imóvel')
+    function cadastrarImovel(e) {
+        e.preventDefault()
+
+        const formulario = new FormData()
+
+        // Adiciona os dados do imóvel
+        Object.entries(imovel).forEach(([chave, valor]) => {
+            formulario.append(chave, valor)
+        })
+
+        fotos.forEach((foto) => {
+            const arquivo = document.getElementById(`foto-${foto}`)?.files[0]
+
+            if (arquivo) {
+                formulario.append('fotos[]', arquivo)
             }
 
-            return response.json()
         })
-        .then(dados => {
-            console.log('Imóvel cadastrado:', dados)
-            alert('Imóvel cadastrado com sucesso!')
+
+        // Recupera o token CSRF
+            const cookie = document.cookie
+                .split('; ')
+                .find(linha => linha.startsWith('XSRF-TOKEN='))
+
+            const token = cookie
+                ? decodeURIComponent(cookie.split('=').slice(1).join('='))
+                : ''
+
+        fetch('http://localhost:8000/api/imoveis', {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Accept': 'application/json',
+                'X-XSRF-TOKEN': token
+            },
+            body: formulario
         })
-        .catch(erro => {
-            console.error('Erro:', erro)
-            alert('Não foi possível cadastrar o imóvel.')
-        })
-}
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(erro => {
+                        console.error('Erros de validação:', erro)
+                        throw new Error('Erro ao cadastrar imóvel')
+                    })
+                }
+
+                return response.json()
+            })
+            .then(dados => {
+                console.log('Imóvel cadastrado:', dados)
+                alert('Imóvel cadastrado com sucesso!')
+            })
+            .catch(erro => {
+                console.error('Erro:', erro)
+                alert('Não foi possível cadastrar o imóvel.')
+            })
+    }
+
     return (
         <main className="admin-property-page">
             <div className="admin-property-container">

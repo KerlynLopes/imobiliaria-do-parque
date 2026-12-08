@@ -1,84 +1,152 @@
-import { useState } from 'react'
-import './PropertyDetails.css'
-function PropertyDetails() {
-    const fotos = [
-        '/images/casa-principal.jpg',
-        '/images/casa-interior.jpg',
-        '/images/casa-jardim.jpg'
-    ]
 
+import { useState, useEffect } from 'react'
+import { useParams } from 'react-router-dom'
+import './PropertyDetails.css'
+
+function PropertyDetails() {
+
+    const { id } = useParams()
+
+    const [imovel, setImovel] = useState(null)
     const [fotoPrincipal, setFotoPrincipal] = useState(0)
     const [fotoModal, setFotoModal] = useState(0)
     const [modalAberto, setModalAberto] = useState(false)
-    console.log(fotos)
-console.log(fotoPrincipal)
+    const [carregando, setCarregando] = useState(true)
+
+    useEffect(() => {
+        fetch('http://localhost:8000/api/imoveis')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Erro ao buscar imóvel')
+                }
+
+                return response.json()
+            })
+            .then(dados => {
+                const imovelEncontrado = dados.find(
+                    item => Number(item.id) === Number(id)
+                )
+
+                setImovel(imovelEncontrado || null)
+            })
+            .catch(erro => {
+                console.error('Erro:', erro)
+            })
+            .finally(() => {
+                setCarregando(false)
+            })
+    }, [id])
+
+    if (carregando) {
+        return <p>Carregando imóvel...</p>
+    }
+
+    if (!imovel) {
+        return <p>Imóvel não encontrado.</p>
+    }
+
+    const fotos = imovel.fotos || []
+
     return (
         <main className="property-details">
 
-            <section className="property-gallery">
-                <div className="main-photo">
-                    <img
-                        src={fotos[fotoPrincipal]}
-                        alt="Foto do imóvel"
-                        onClick={() => {
-                            setFotoModal(fotoPrincipal)
-                            setModalAberto(true)
-                        }} />
-                </div>
+            <section className={`property-gallery ${fotos.length === 1 ? 'single-photo' : ''}`}>
 
-                <div className="secondary-photos">
-                    {fotos.map((foto, index) => (
-                        index !== fotoPrincipal && (
+                {fotos.length > 0 ? (
+                    <>
+                        <div className="main-photo">
                             <img
-                                key={foto}
-                                src={foto}
-                                alt="Foto do imóvel"
+                                src={`http://localhost:8000/storage/${fotos[fotoPrincipal].caminho}`}
+                                alt={imovel.titulo}
                                 onClick={() => {
-                                    setFotoPrincipal(index)
-                                    setFotoModal(index)
+                                    setFotoModal(fotoPrincipal)
                                     setModalAberto(true)
                                 }}
                             />
-                        )
-                    ))}
-                </div>
+                        </div>
+
+                        <div className="secondary-photos">
+                            {fotos.map((foto, index) => (
+                                index !== fotoPrincipal && (
+                                    <img
+                                        key={foto.id}
+                                        src={`http://localhost:8000/storage/${foto.caminho}`}
+                                        alt={imovel.titulo}
+                                        onClick={() => {
+                                            setFotoPrincipal(index)
+                                            setFotoModal(index)
+                                            setModalAberto(true)
+                                        }}
+                                    />
+                                )
+                            ))}
+                        </div>
+                    </>
+                ) : (
+                    <p>Este imóvel ainda não possui fotos.</p>
+                )}
+
             </section>
+
             <section className="property-info">
+
                 <div className="property-heading">
                     <div>
-                        <h1>Casa moderna com jardim</h1>
-                        <p>Tristeza, Porto Alegre - RS</p>
+                        <h1>{imovel.titulo}</h1>
+                        <p>{imovel.bairro}, {imovel.cidade}</p>
                     </div>
 
-                    <h2>R$ 850.000</h2>
+                    <h2>
+                        {Number(imovel.preco).toLocaleString('pt-BR', {
+                            style: 'currency',
+                            currency: 'BRL'
+                        })}
+                    </h2>
                 </div>
 
                 <div className="property-features">
-                    <span>3 quartos</span>
-                    <span>2 banheiros</span>
-                    <span>2 vagas</span>
-                    <span>180 m²</span>
+                    <span>{imovel.quartos} quartos</span>
+                    <span>{imovel.banheiros} banheiros</span>
+                    <span>{imovel.vagas} vagas</span>
+                    <span>{imovel.area} m²</span>
                 </div>
+
+                <div className="property-description">
+                    <h2>Sobre este imóvel</h2>
+                    <p>{imovel.descricao}</p>
+                </div>
+
             </section>
-            {modalAberto && (
+
+            {modalAberto && fotos.length > 0 && (
                 <div className="gallery-modal">
+
                     <button onClick={() => setModalAberto(false)}>
                         X
                     </button>
 
-                    <img src={fotos[fotoModal]} alt="Foto ampliada do imóvel" />
+                    <img
+                        src={`http://localhost:8000/storage/${fotos[fotoModal].caminho}`}
+                        alt="Foto ampliada do imóvel"
+                    />
+
                     <div className="gallery-thumbnails">
                         {fotos.map((foto, index) => (
                             <img
-                                key={foto}
-                                src={foto}
+                                key={foto.id}
+                                src={`http://localhost:8000/storage/${foto.caminho}`}
                                 alt="Miniatura do imóvel"
-                                onClick={() => setFotoModal(index)}
+                                onClick={() => {
+                                    setFotoModal(index)
+                                    setFotoPrincipal(index)
+                                }}
                             />
                         ))}
                     </div>
+
                 </div>
             )}
+
         </main>
     )
 }

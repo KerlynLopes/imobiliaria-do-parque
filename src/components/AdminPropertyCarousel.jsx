@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import './AdminPropertyCarousel.css'
 
 function AdminPropertyCarousel() {
@@ -39,30 +40,30 @@ function AdminPropertyCarousel() {
     )
 
     function excluirImovel(id) {
-    const confirmar = window.confirm(
-        'Tem certeza que deseja excluir este imóvel?'
-    )
+        const confirmar = window.confirm(
+            'Tem certeza que deseja excluir este imóvel?'
+        )
 
-    if (confirmar) {
-        fetch(`http://127.0.0.1:8000/api/imoveis/${id}`, {
-            method: 'DELETE',
-            headers: {
-                'Accept': 'application/json'
-            }
-        })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Erro ao excluir imóvel')
+        if (confirmar) {
+            fetch(`http://127.0.0.1:8000/api/imoveis/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json'
                 }
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Erro ao excluir imóvel')
+                    }
 
-                setImoveis(imoveis.filter(imovel => imovel.id !== id))
-            })
-            .catch(erro => {
-                console.error('Erro:', erro)
-                alert('Não foi possível excluir o imóvel.')
-            })
+                    setImoveis(imoveis.filter(imovel => imovel.id !== id))
+                })
+                .catch(erro => {
+                    console.error('Erro:', erro)
+                    alert('Não foi possível excluir o imóvel.')
+                })
+        }
     }
-}
 
     return (
         <section className="admin-property-carousel">
@@ -84,17 +85,12 @@ function AdminPropertyCarousel() {
                             </strong>
 
                             <div className="admin-property-buttons">
-                                <button type="button" className="btn-edit">
-                                    Editar
-                                </button>
-
-                                <button
-                                    type="button"
-                                    className="btn-delete"
-                                    onClick={() => excluirImovel(imovel.id)}
+                                <Link
+                                    to={`/admin/imoveis/editar/${imovel.id}`}
+                                    className="btn-edit"
                                 >
-                                    Excluir
-                                </button>
+                                    Editar
+                                </Link>
                             </div>
                         </div>
                     </article>

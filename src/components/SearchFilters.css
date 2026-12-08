@@ -57,3 +57,18 @@
 .search-filters button:hover {
     background-color: #245c53;
 }
+
+.clear-filters {
+    background-color: transparent;
+    color: #173F3A;
+    border: 1px solid #173F3A;
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.clear-filters:hover {
+    background-color: #173F3A;
+    color: white;
+}

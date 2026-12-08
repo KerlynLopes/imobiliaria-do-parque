@@ -71,3 +71,49 @@
 .admin-link:hover {
     color: #ffffff;
 }
+
+/* Tablets */
+@media (max-width: 768px) {
+    .footer {
+        padding: 40px 25px 20px;
+    }
+
+    .footer-container {
+        flex-wrap: wrap;
+        gap: 35px;
+    }
+
+    .footer-about,
+    .footer-contact,
+    .footer-links {
+        flex: 1 1 200px;
+    }
+}
+
+/* Celulares */
+@media (max-width: 480px) {
+    .footer {
+        padding: 35px 20px 20px;
+    }
+
+    .footer-container {
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .footer-about {
+        max-width: 100%;
+    }
+
+    .footer h2 {
+        font-size: 20px;
+    }
+
+    .footer h3 {
+        font-size: 16px;
+    }
+
+    .footer-bottom {
+        margin-top: 30px;
+    }
+}
