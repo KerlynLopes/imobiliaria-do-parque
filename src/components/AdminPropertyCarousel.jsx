@@ -3,9 +3,13 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import './AdminPropertyCarousel.css'
 
-function AdminPropertyCarousel() {
+function AdminPropertyCarousel({ busca }) {
 
     const [imoveis, setImoveis] = useState([])
+    const [paginaAtual, setPaginaAtual] = useState(1)
+    useEffect(() => {
+        setPaginaAtual(1)
+    }, [busca])
 
     useEffect(() => {
         fetch('http://127.0.0.1:8000/api/imoveis')
@@ -24,19 +28,27 @@ function AdminPropertyCarousel() {
             })
     }, [])
 
-    const [paginaAtual, setPaginaAtual] = useState(1)
+    const imoveisFiltrados = imoveis.filter(imovel => {
+        const termo = busca.toLowerCase().trim()
+
+        return (
+            imovel.titulo?.toLowerCase().includes(termo) ||
+            imovel.cidade?.toLowerCase().includes(termo) ||
+            imovel.bairro?.toLowerCase().includes(termo)
+        )
+    })
 
     const imoveisPorPagina = 9
 
     const inicio = (paginaAtual - 1) * imoveisPorPagina
 
-    const imoveisVisiveis = imoveis.slice(
+    const imoveisVisiveis = imoveisFiltrados.slice(
         inicio,
         inicio + imoveisPorPagina
     )
 
     const totalPaginas = Math.ceil(
-        imoveis.length / imoveisPorPagina
+        imoveisFiltrados.length / imoveisPorPagina
     )
 
     function excluirImovel(id) {
@@ -67,37 +79,43 @@ function AdminPropertyCarousel() {
 
     return (
         <section className="admin-property-carousel">
-            <h2>Imóveis cadastrados</h2>
 
             <div className="admin-property-list">
-                {imoveisVisiveis.map((imovel) => (
-                    <article className="admin-property-card" key={imovel.id}>
-                        <img src={imovel.imagem} alt={imovel.titulo} />
 
-                        <div className="admin-property-info">
-                            <h3>{imovel.titulo}</h3>
-                            <p>{imovel.bairro}, {imovel.cidade}</p>
-                            <strong>
-                                {Number(imovel.preco).toLocaleString('pt-BR', {
-                                    style: 'currency',
-                                    currency: 'BRL'
-                                })}
-                            </strong>
+                {imoveisVisiveis.length > 0 ? (
+                    imoveisVisiveis.map((imovel) => (
+                        <article className="admin-property-card" key={imovel.id}>
+                            <img src={imovel.imagem} alt={imovel.titulo} />
 
-                            <div className="admin-property-buttons">
-                                <Link
-                                    to={`/admin/imoveis/editar/${imovel.id}`}
-                                    className="btn-edit"
-                                >
-                                    Editar
-                                </Link>
+                            <div className="admin-property-info">
+                                <h3>{imovel.titulo}</h3>
+                                <p>{imovel.bairro}, {imovel.cidade}</p>
+
+                                <strong>
+                                    {Number(imovel.preco).toLocaleString('pt-BR', {
+                                        style: 'currency',
+                                        currency: 'BRL'
+                                    })}
+                                </strong>
+
+                                <div className="admin-property-buttons">
+                                    <Link
+                                        to={`/admin/imoveis/editar/${imovel.id}`}
+                                        className="btn-edit"
+                                    >
+                                        Editar
+                                    </Link>
+                                </div>
                             </div>
-                        </div>
-                    </article>
-                ))}
+                        </article>
+                    ))
+                ) : (
+                    <p>Nenhum imóvel encontrado.</p>
+                )}
+
             </div>
 
-            {totalPaginas > 0 && (
+            {totalPaginas > 1 && (
                 <div className="pagination">
                     <button
                         onClick={() => setPaginaAtual(paginaAtual - 1)}
@@ -118,6 +136,7 @@ function AdminPropertyCarousel() {
                     </button>
                 </div>
             )}
+
         </section>
     )
 }

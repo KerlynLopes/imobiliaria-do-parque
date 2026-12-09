@@ -140,3 +140,32 @@
     background-color: #b45b5b;
     color: white;
 }
+
+.btn-voltar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    line-height: 1;
+    text-align: center;
+    background-color: transparent;
+    color: #173F3A;
+    border: 1px solid #173F3A;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 24px;
+    margin-bottom: 20px;
+    transition: 0.3s;
+}
+
+.btn-voltar:hover {
+    background-color: #173F3A;
+    color: white;
+}
+
+.seta-voltar {
+    display: block;
+    transform: translateY(-4px);
+}

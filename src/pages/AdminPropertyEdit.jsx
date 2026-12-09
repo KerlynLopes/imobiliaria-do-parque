@@ -1,9 +1,9 @@
 
 import './AdminPropertyForm.css'
 import { useState, useEffect } from 'react'
-import { useParams } from 'react-router-dom'
-
+import { useParams, useNavigate } from 'react-router-dom'
 function AdminPropertyEdit() {
+    const navigate = useNavigate()
     const { id } = useParams()
 
     const [imovel, setImovel] = useState({
@@ -57,10 +57,10 @@ function AdminPropertyEdit() {
         const formulario = new FormData()
 
         Object.entries(imovel).forEach(([chave, valor]) => {
-    if (chave !== 'fotos') {
-        formulario.append(chave, valor ?? '')
-    }
-})
+            if (chave !== 'fotos') {
+                formulario.append(chave, valor ?? '')
+            }
+        })
 
         formulario.append('_method', 'PUT')
 
@@ -107,7 +107,15 @@ function AdminPropertyEdit() {
     return (
         <main className="admin-property-page">
             <div className="admin-property-container">
-                <h1>Editar imóvel</h1>
+                <button
+                    type="button"
+                    className="btn-voltar"
+                    onClick={() => navigate('/admin/imoveis')}
+                    aria-label="Voltar para a listagem"
+                >
+                        <span className="seta-voltar">←</span>
+
+                </button>
                 <p>Atualize as informações do imóvel cadastrado.</p>
 
                 <section className="property-form-section">

@@ -1,9 +1,14 @@
 import './Header.css'
+import { Link } from 'react-router-dom'
 
 function Header() {
     return (
         <header className="header">
-            <h1>Imobiliária do Parque</h1>
+            <h1>
+                <Link to="/" className="logo-link">
+                    Imobiliária do Parque
+                </Link>
+            </h1>
 
             <nav>
                 <ul>

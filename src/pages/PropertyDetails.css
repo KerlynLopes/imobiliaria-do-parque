@@ -1,3 +1,15 @@
+
+.property-details .btn-voltar {
+    margin: 20px 30px;
+}
+
+.property-details .seta-voltar {
+    display: block;
+    transform: translateY(-4px);
+}
+
+/* Galeria de fotos */
+
 .property-gallery {
     display: grid;
     grid-template-columns: 1.6fr 1fr;
@@ -48,15 +60,18 @@
     object-fit: cover;
 }
 
+/* Modal da galeria */
+
 .gallery-modal {
     position: fixed;
     inset: 0;
     z-index: 2000;
     background-color: rgba(0, 0, 0, 0.9);
-
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 25px;
 }
 
 .gallery-modal > img {
@@ -74,11 +89,6 @@
     color: white;
     font-size: 32px;
     cursor: pointer;
-}
-
-.gallery-modal {
-    flex-direction: column;
-    gap: 25px;
 }
 
 .gallery-thumbnails {
@@ -101,3 +111,122 @@
     opacity: 1;
 }
 
+/* Área principal das informações */
+
+.property-info {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 30px;
+    box-sizing: border-box;
+}
+
+/* Título, localização e preço */
+
+.property-heading {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* Características do imóvel */
+
+.property-features {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.property-description {
+    width: 100%;
+    margin-top: 25px;
+    text-align: left;
+    line-height: 1.7;
+}
+
+.property-description h2 {
+    text-align: left;
+    color: #173F3A;
+    margin-bottom: 15px;
+}
+
+.property-description p {
+    width: 100%;
+    text-align: justify;
+    text-align-last: left;
+    color: #555;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* Caixa de contato */
+
+.property-contact {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 30px;
+    background-color: #f5f8f7;
+    border: 1px solid #dce7e4;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.property-contact h2 {
+    color: #173F3A;
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+.property-contact p {
+    color: #555;
+    margin-bottom: 25px;
+}
+
+.contact-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 20px;
+    color: #173F3A;
+}
+
+.btn-whatsapp {
+    padding: 12px 25px;
+    background-color: #173F3A;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.property-contact small {
+    display: block;
+    margin-top: 12px;
+    color: #888;
+}
+
+/* Ajustes para telas pequenas */
+
+@media (max-width: 768px) {
+    .property-description p {
+        text-align: left;
+    }
+
+    .property-contact {
+        margin: 25px 15px;
+        padding: 20px;
+    }
+
+    .property-gallery {
+        height: 280px;
+        margin: 20px auto;
+    }
+
+    .property-gallery.single-photo .main-photo {
+        width: 100%;
+    }
+}

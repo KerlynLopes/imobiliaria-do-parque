@@ -1,9 +1,10 @@
 
 import { useState, useEffect } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import './PropertyDetails.css'
 
 function PropertyDetails() {
+    const navigate = useNavigate()
 
     const { id } = useParams()
 
@@ -49,6 +50,14 @@ function PropertyDetails() {
 
     return (
         <main className="property-details">
+            <button
+                type="button"
+                className="btn-voltar"
+                onClick={() => navigate(-1)}
+                aria-label="Voltar"
+            >
+                <span className="seta-voltar">&larr;</span>
+            </button>
 
             <section className={`property-gallery ${fotos.length === 1 ? 'single-photo' : ''}`}>
 
@@ -114,6 +123,26 @@ function PropertyDetails() {
                 <div className="property-description">
                     <h2>Sobre este imóvel</h2>
                     <p>{imovel.descricao}</p>
+                </div>
+
+                <div className="property-contact">
+                    <h2>Interessou-se por este imóvel?</h2>
+
+                    <p>
+                        Nossa equipe está pronta para ajudar você
+                        a encontrar seu novo lar!
+                    </p>
+
+                    <div className="contact-info">
+                        <strong>Equipe Imobiliária do Parque</strong>
+                        <span>(51) 99999-9999</span>
+                    </div>
+
+                    <button type="button" className="btn-whatsapp" disabled>
+                        <span>◉</span> Fale pelo WhatsApp
+                    </button>
+
+                    <small>Contato demonstrativo</small>
                 </div>
 
             </section>

@@ -1,7 +1,10 @@
 import './AdminPropertyForm.css'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 function AdminPropertyForm() {
+    const navigate = useNavigate()
+
     const [fotos, setFotos] = useState([1])
     const [imovel, setImovel] = useState({
         titulo: '',
@@ -39,13 +42,13 @@ function AdminPropertyForm() {
         })
 
         // Recupera o token CSRF
-            const cookie = document.cookie
-                .split('; ')
-                .find(linha => linha.startsWith('XSRF-TOKEN='))
+        const cookie = document.cookie
+            .split('; ')
+            .find(linha => linha.startsWith('XSRF-TOKEN='))
 
-            const token = cookie
-                ? decodeURIComponent(cookie.split('=').slice(1).join('='))
-                : ''
+        const token = cookie
+            ? decodeURIComponent(cookie.split('=').slice(1).join('='))
+            : ''
 
         fetch('http://localhost:8000/api/imoveis', {
             method: 'POST',
@@ -79,6 +82,17 @@ function AdminPropertyForm() {
     return (
         <main className="admin-property-page">
             <div className="admin-property-container">
+
+                <button
+                    type="button"
+                    className="btn-voltar"
+                    onClick={() => navigate('/admin/imoveis')}
+                    aria-label="Voltar para a listagem"
+                >
+                     <span className="seta-voltar">←</span>
+   
+                </button>
+
                 <h1>Cadastrar imóvel</h1>
                 <p>Preencha as informações para anunciar um novo imóvel.</p>
                 <section className="property-form-section">
