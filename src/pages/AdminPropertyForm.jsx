@@ -1,3 +1,4 @@
+
 import './AdminPropertyForm.css'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -5,7 +6,9 @@ import { useNavigate } from 'react-router-dom'
 function AdminPropertyForm() {
     const navigate = useNavigate()
 
+    const [salvando, setSalvando] = useState(false)
     const [fotos, setFotos] = useState([1])
+
     const [imovel, setImovel] = useState({
         titulo: '',
         tipo: '',
@@ -21,13 +24,29 @@ function AdminPropertyForm() {
         descricao: ''
     })
 
+    function validarCampo(e) {
+        const campo = e.target
+
+        if (campo.validity.rangeUnderflow) {
+            campo.setCustomValidity('Informe um valor maior que zero.')
+        } else if (campo.validity.rangeOverflow) {
+            campo.setCustomValidity('O valor máximo permitido é 10.')
+        } else if (campo.validity.stepMismatch) {
+            campo.setCustomValidity('Informe um número inteiro.')
+        } else {
+            campo.setCustomValidity('')
+        }
+    }
 
     function cadastrarImovel(e) {
         e.preventDefault()
 
+        if (salvando) return
+
+        setSalvando(true)
+
         const formulario = new FormData()
 
-        // Adiciona os dados do imóvel
         Object.entries(imovel).forEach(([chave, valor]) => {
             formulario.append(chave, valor)
         })
@@ -38,27 +57,31 @@ function AdminPropertyForm() {
             if (arquivo) {
                 formulario.append('fotos[]', arquivo)
             }
-
         })
 
-        // Recupera o token CSRF
-        const cookie = document.cookie
-            .split('; ')
-            .find(linha => linha.startsWith('XSRF-TOKEN='))
-
-        const token = cookie
-            ? decodeURIComponent(cookie.split('=').slice(1).join('='))
-            : ''
-
-        fetch('http://localhost:8000/api/imoveis', {
-            method: 'POST',
-            credentials: 'include',
-            headers: {
-                'Accept': 'application/json',
-                'X-XSRF-TOKEN': token
-            },
-            body: formulario
+        fetch('http://localhost:8000/sanctum/csrf-cookie', {
+            method: 'GET',
+            credentials: 'include'
         })
+            .then(() => {
+                const cookie = document.cookie
+                    .split('; ')
+                    .find(linha => linha.startsWith('XSRF-TOKEN='))
+
+                const token = cookie
+                    ? decodeURIComponent(cookie.split('=').slice(1).join('='))
+                    : ''
+
+                return fetch('http://localhost:8000/api/imoveis', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-XSRF-TOKEN': token
+                    },
+                    body: formulario
+                })
+            })
             .then(response => {
                 if (!response.ok) {
                     return response.json().then(erro => {
@@ -71,11 +94,32 @@ function AdminPropertyForm() {
             })
             .then(dados => {
                 console.log('Imóvel cadastrado:', dados)
+
                 alert('Imóvel cadastrado com sucesso!')
+
+                setImovel({
+                    titulo: '',
+                    tipo: '',
+                    finalidade: '',
+                    preco: '',
+                    cidade: '',
+                    bairro: '',
+                    endereco: '',
+                    quartos: '',
+                    banheiros: '',
+                    vagas: '',
+                    area: '',
+                    descricao: ''
+                })
+
+                setFotos([Date.now()])
             })
             .catch(erro => {
                 console.error('Erro:', erro)
                 alert('Não foi possível cadastrar o imóvel.')
+            })
+            .finally(() => {
+                setSalvando(false)
             })
     }
 
@@ -89,29 +133,36 @@ function AdminPropertyForm() {
                     onClick={() => navigate('/admin/imoveis')}
                     aria-label="Voltar para a listagem"
                 >
-                     <span className="seta-voltar">←</span>
-   
+                    <span className="seta-voltar">←</span>
                 </button>
 
                 <h1>Cadastrar imóvel</h1>
                 <p>Preencha as informações para anunciar um novo imóvel.</p>
+
                 <section className="property-form-section">
                     <h2>Informações do imóvel</h2>
 
                     <form onSubmit={cadastrarImovel}>
+
                         <div className="form-group">
                             <label htmlFor="titulo">Título do anúncio</label>
                             <input
                                 type="text"
                                 id="titulo"
                                 placeholder="Ex: Casa moderna com piscina"
+                                maxLength={100}
                                 value={imovel.titulo}
                                 onChange={(e) => setImovel({ ...imovel, titulo: e.target.value })}
                             />
+                            <small className="character-counter">
+                                {imovel.titulo.length}/100 caracteres
+                            </small>
                         </div>
+
                         <div className="form-group">
                             <label htmlFor="tipo">Tipo de imóvel</label>
-                            <select id="tipo"
+                            <select
+                                id="tipo"
                                 value={imovel.tipo}
                                 onChange={(e) => setImovel({ ...imovel, tipo: e.target.value })}
                             >
@@ -122,27 +173,36 @@ function AdminPropertyForm() {
                                 <option value="comercial">Comercial</option>
                             </select>
                         </div>
+
                         <div className="form-group">
                             <label htmlFor="finalidade">Finalidade</label>
-                            <select id="finalidade"
+                            <select
+                                id="finalidade"
                                 value={imovel.finalidade}
-                                onChange={(e) => setImovel({ ...imovel, finalidade: e.target.value })}>
+                                onChange={(e) => setImovel({ ...imovel, finalidade: e.target.value })}
+                            >
                                 <option value="">Selecione a finalidade</option>
                                 <option value="venda">Venda</option>
                                 <option value="aluguel">Aluguel</option>
                             </select>
                         </div>
+
                         <div className="form-group">
                             <label htmlFor="preco">Preço (R$)</label>
                             <input
                                 type="number"
                                 id="preco"
                                 placeholder="Ex: 450000"
-                                min="0"
+                                min="0.01"
+                                max="100000000"
+                                step="0.01"
                                 value={imovel.preco}
                                 onChange={(e) => setImovel({ ...imovel, preco: e.target.value })}
+                                onInvalid={validarCampo}
+                                onInput={(e) => e.target.setCustomValidity('')}
                             />
                         </div>
+
                         <section className="property-form-section">
                             <h2>Localização</h2>
 
@@ -156,6 +216,7 @@ function AdminPropertyForm() {
                                     onChange={(e) => setImovel({ ...imovel, cidade: e.target.value })}
                                 />
                             </div>
+
                             <div className="form-group">
                                 <label htmlFor="bairro">Bairro</label>
                                 <input
@@ -166,6 +227,7 @@ function AdminPropertyForm() {
                                     onChange={(e) => setImovel({ ...imovel, bairro: e.target.value })}
                                 />
                             </div>
+
                             <div className="form-group">
                                 <label htmlFor="endereco">Endereço</label>
                                 <input
@@ -180,49 +242,61 @@ function AdminPropertyForm() {
 
                         <section className="property-form-section">
                             <h2>Características</h2>
+
                             <div className="form-group">
                                 <label htmlFor="quartos">Quartos</label>
                                 <input
                                     type="number"
                                     id="quartos"
                                     min="0"
+                                    max="10"
+                                    step="1"
                                     placeholder="Ex: 3"
                                     value={imovel.quartos}
                                     onChange={(e) => setImovel({ ...imovel, quartos: e.target.value })}
                                 />
                             </div>
+
                             <div className="form-group">
                                 <label htmlFor="banheiros">Banheiros</label>
                                 <input
                                     type="number"
                                     id="banheiros"
                                     min="0"
+                                    max="10"
+                                    step="1"
                                     placeholder="Ex: 2"
                                     value={imovel.banheiros}
                                     onChange={(e) => setImovel({ ...imovel, banheiros: e.target.value })}
                                 />
                             </div>
+
                             <div className="form-group">
                                 <label htmlFor="area">Área (m²)</label>
                                 <input
                                     type="number"
                                     id="area"
-                                    min="0"
+                                    min="0.01"
+                                    max="100000"
+                                    step="0.01"
                                     placeholder="Ex: 120"
                                     value={imovel.area}
                                     onChange={(e) => setImovel({ ...imovel, area: e.target.value })}
                                 />
-                                <div className="form-group">
-                                    <label htmlFor="vagas">Vagas de garagem</label>
-                                    <input
-                                        type="number"
-                                        id="vagas"
-                                        min="0"
-                                        placeholder="Ex: 2"
-                                        value={imovel.vagas}
-                                        onChange={(e) => setImovel({ ...imovel, vagas: e.target.value })}
-                                    />
-                                </div>
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="vagas">Vagas de garagem</label>
+                                <input
+                                    type="number"
+                                    id="vagas"
+                                    min="0"
+                                    max="10"
+                                    step="1"
+                                    placeholder="Ex: 2"
+                                    value={imovel.vagas}
+                                    onChange={(e) => setImovel({ ...imovel, vagas: e.target.value })}
+                                />
                             </div>
                         </section>
 
@@ -235,9 +309,13 @@ function AdminPropertyForm() {
                                     id="descricao"
                                     rows="5"
                                     placeholder="Descreva os detalhes e diferenciais do imóvel..."
+                                    maxLength={1000}
                                     value={imovel.descricao}
                                     onChange={(e) => setImovel({ ...imovel, descricao: e.target.value })}
                                 />
+                                <small className="character-counter">
+                                    {imovel.descricao.length}/1000 caracteres
+                                </small>
                             </div>
 
                             <div className="form-group">
@@ -264,7 +342,6 @@ function AdminPropertyForm() {
                                         >
                                             ×
                                         </button>
-
                                     </div>
                                 ))}
 
@@ -276,11 +353,14 @@ function AdminPropertyForm() {
                                     +
                                 </button>
                             </div>
-
                         </section>
 
-                        <button type="submit" className="btn-save-property">
-                            Cadastrar imóvel
+                        <button
+                            type="submit"
+                            className="btn-save-property"
+                            disabled={salvando}
+                        >
+                            {salvando ? 'Cadastrando...' : 'Cadastrar imóvel'}
                         </button>
 
                     </form>

@@ -15,6 +15,11 @@ class Foto extends Model
     protected $fillable = [
         'imovel_id',
         'caminho',
+        'principal',
+    ];
+
+    protected $casts = [
+        'principal' => 'boolean',
     ];
 
     public function imovel(): BelongsTo

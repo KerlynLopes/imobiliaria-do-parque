@@ -77,6 +77,7 @@ public function store(Request $request)
         'fotos.*' => 'image|mimes:jpeg,jpg,png,webp|max:5120',
         'remover_fotos' => 'nullable|array',
         'remover_fotos.*' => 'integer',
+        'foto_principal' => 'nullable|integer',
     ]);
 
     $imovel->update([
@@ -113,6 +114,23 @@ public function store(Request $request)
             'caminho' => $caminho,
         ]);
     }
+    // Definir foto principal
+if ($request->filled('foto_principal')) {
+    $fotoPrincipal = $imovel->fotos()
+        ->find($request->foto_principal);
+
+    if ($fotoPrincipal) {
+        // Desmarcar todas as fotos
+        $imovel->fotos()->update([
+            'principal' => false
+        ]);
+
+        // Marcar a escolhida
+        $fotoPrincipal->update([
+            'principal' => true
+        ]);
+    }
+}
 
     return response()->json($imovel->load('fotos'));
 }

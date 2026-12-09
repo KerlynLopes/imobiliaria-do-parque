@@ -14,13 +14,6 @@ function Footer() {
                     </p>
                 </div>
 
-                <div className="footer-contact">
-                    <h3>Contato</h3>
-                    <p>Telefone: (51) 99999-9999</p>
-                    <p>E-mail: contato@imobiliariadoparque.com.br</p>
-                    <p>WhatsApp: (51) 99999-9999</p>
-                </div>
-
                 <div className="footer-links">
                     <h3>Navegação</h3>
 
@@ -38,6 +31,14 @@ function Footer() {
                         Área administrativa
                     </Link>
                 </div>
+
+                <div className="footer-contact" id="contato">
+                    <h3>Contato</h3>
+                    <p>Telefone: (51) 99999-9999</p>
+                    <p>E-mail: contato@imobiliariadoparque.com.br</p>
+                    <p>WhatsApp: (51) 99999-9999</p>
+                </div>
+
 
             </div>
 

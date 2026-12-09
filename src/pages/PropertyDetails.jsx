@@ -59,7 +59,8 @@ function PropertyDetails() {
                 <span className="seta-voltar">&larr;</span>
             </button>
 
-            <section className={`property-gallery ${fotos.length === 1 ? 'single-photo' : ''}`}>
+
+            <section className="property-gallery">
 
                 {fotos.length > 0 ? (
                     <>
@@ -75,20 +76,33 @@ function PropertyDetails() {
                         </div>
 
                         <div className="secondary-photos">
-                            {fotos.map((foto, index) => (
-                                index !== fotoPrincipal && (
-                                    <img
+                            {fotos.slice(1, 3).map((foto, index) => {
+                                const indiceReal = index + 1
+                                const fotosOcultas = fotos.length - 3
+
+                                return (
+                                    <div
                                         key={foto.id}
-                                        src={`http://localhost:8000/storage/${foto.caminho}`}
-                                        alt={imovel.titulo}
+                                        className="secondary-photo-item"
                                         onClick={() => {
-                                            setFotoPrincipal(index)
-                                            setFotoModal(index)
+                                            setFotoModal(indiceReal)
+                                            setFotoPrincipal(indiceReal)
                                             setModalAberto(true)
                                         }}
-                                    />
+                                    >
+                                        <img
+                                            src={`http://localhost:8000/storage/${foto.caminho}`}
+                                            alt={imovel.titulo}
+                                        />
+
+                                        {index === 1 && fotosOcultas > 0 && (
+                                            <div className="more-photos">
+                                                +{fotosOcultas}
+                                            </div>
+                                        )}
+                                    </div>
                                 )
-                            ))}
+                            })}
                         </div>
                     </>
                 ) : (
@@ -96,6 +110,7 @@ function PropertyDetails() {
                 )}
 
             </section>
+
 
             <section className="property-info">
 

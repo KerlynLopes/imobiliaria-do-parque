@@ -22,6 +22,9 @@ function AdminPropertyEdit() {
     })
 
     const [carregando, setCarregando] = useState(true)
+    const [fotosRemover, setFotosRemover] = useState([])
+    const [novasFotos, setNovasFotos] = useState([])
+    const [fotoPrincipal, setFotoPrincipal] = useState('')
 
     useEffect(() => {
         fetch('http://localhost:8000/api/imoveis')
@@ -38,6 +41,10 @@ function AdminPropertyEdit() {
 
                 if (encontrado) {
                     setImovel(encontrado)
+
+                    const principal = encontrado.fotos?.find(foto => foto.principal)
+
+                    setFotoPrincipal(principal ? String(principal.id) : '')
                 }
             })
             .catch(erro => console.error('Erro:', erro))
@@ -51,6 +58,7 @@ function AdminPropertyEdit() {
         })
     }
 
+
     function salvarAlteracoes(e) {
         e.preventDefault()
 
@@ -63,6 +71,17 @@ function AdminPropertyEdit() {
         })
 
         formulario.append('_method', 'PUT')
+
+        fotosRemover.forEach(idFoto => {
+            formulario.append('remover_fotos[]', idFoto)
+        })
+        if (fotoPrincipal) {
+            formulario.append('foto_principal', fotoPrincipal)
+        }
+
+        novasFotos.forEach(arquivo => {
+            formulario.append('fotos[]', arquivo)
+        })
 
         const cookie = document.cookie
             .split('; ')
@@ -91,7 +110,11 @@ function AdminPropertyEdit() {
 
                 return response.json()
             })
-            .then(() => {
+            .then(dados => {
+                setImovel(dados)
+                setFotosRemover([])
+                setNovasFotos([])
+
                 alert('Imóvel atualizado com sucesso!')
             })
             .catch(erro => {
@@ -99,6 +122,8 @@ function AdminPropertyEdit() {
                 alert('Não foi possível atualizar o imóvel.')
             })
     }
+
+
 
     if (carregando) {
         return <p>Carregando imóvel...</p>
@@ -113,7 +138,7 @@ function AdminPropertyEdit() {
                     onClick={() => navigate('/admin/imoveis')}
                     aria-label="Voltar para a listagem"
                 >
-                        <span className="seta-voltar">←</span>
+                    <span className="seta-voltar">←</span>
 
                 </button>
                 <p>Atualize as informações do imóvel cadastrado.</p>
@@ -128,9 +153,13 @@ function AdminPropertyEdit() {
                                 type="text"
                                 id="titulo"
                                 name="titulo"
+                                maxLength={100}
                                 value={imovel.titulo || ''}
                                 onChange={atualizarCampo}
                             />
+                            <small className="character-counter">
+                                {(imovel.titulo || '').length}/100 caracteres
+                            </small>
                         </div>
 
                         <div className="form-group">
@@ -169,7 +198,8 @@ function AdminPropertyEdit() {
                                 type="number"
                                 id="preco"
                                 name="preco"
-                                min="0"
+                                min="0.01"
+                                step="0.01"
                                 value={imovel.preco || ''}
                                 onChange={atualizarCampo}
                             />
@@ -222,6 +252,8 @@ function AdminPropertyEdit() {
                                     id="quartos"
                                     name="quartos"
                                     min="0"
+                                    max="10"
+                                    step="1"
                                     value={imovel.quartos ?? ''}
                                     onChange={atualizarCampo}
                                 />
@@ -234,6 +266,8 @@ function AdminPropertyEdit() {
                                     id="banheiros"
                                     name="banheiros"
                                     min="0"
+                                    max="10"
+                                    step="1"
                                     value={imovel.banheiros ?? ''}
                                     onChange={atualizarCampo}
                                 />
@@ -246,6 +280,8 @@ function AdminPropertyEdit() {
                                     id="vagas"
                                     name="vagas"
                                     min="0"
+                                    max="10"
+                                    step="1"
                                     value={imovel.vagas ?? ''}
                                     onChange={atualizarCampo}
                                 />
@@ -257,10 +293,87 @@ function AdminPropertyEdit() {
                                     type="number"
                                     id="area"
                                     name="area"
-                                    min="0"
+                                    min="0.01"
+                                    step="0.01"
                                     value={imovel.area ?? ''}
                                     onChange={atualizarCampo}
                                 />
+                            </div>
+                            <div className="form-group">
+                                <label htmlFor="descricao">Descrição do imóvel</label>
+                                <textarea
+                                    id="descricao"
+                                    name="descricao"
+                                    rows="5"
+                                    maxLength={1000}
+                                    placeholder="Descreva os detalhes e diferenciais do imóvel..."
+                                    value={imovel.descricao || ''}
+                                    onChange={atualizarCampo}
+                                />
+                                <small className="character-counter">
+                                    {(imovel.descricao || '').length}/1000 caracteres
+                                </small>
+                            </div>
+                            <div className="form-group">
+                                <label>Fotos cadastradas</label>
+
+                                <div className="edit-photos-container">
+                                    {imovel.fotos && imovel.fotos.length > 0 ? (
+                                        imovel.fotos.map(foto => (
+                                            <div className="edit-photo-item" key={foto.id}>
+                                                <img
+                                                    src={`http://localhost:8000/storage/${foto.caminho}`}
+                                                    alt="Foto do imóvel"
+                                                />
+
+                                                <label>
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={fotosRemover.includes(foto.id)}
+                                                        onChange={() => {
+                                                            setFotosRemover(prev =>
+                                                                prev.includes(foto.id)
+                                                                    ? prev.filter(idFoto => idFoto !== foto.id)
+                                                                    : [...prev, foto.id]
+                                                            )
+                                                        }}
+                                                    />
+                                                    Remover esta foto
+                                                </label>
+                                                <label>
+                                                    <input
+                                                        type="radio"
+                                                        name="fotoPrincipal"
+                                                        value={foto.id}
+                                                        checked={fotoPrincipal === String(foto.id)}
+                                                        disabled={fotosRemover.includes(foto.id)}
+                                                        onChange={() => setFotoPrincipal(String(foto.id))}
+                                                    />
+                                                    Foto principal
+                                                </label>
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <p>Este imóvel ainda não possui fotos cadastradas.</p>
+                                    )}
+                                </div>
+                                <div className="form-group">
+                                    <label htmlFor="novas-fotos">Adicionar novas fotos</label>
+
+                                    <input
+                                        type="file"
+                                        id="novas-fotos"
+                                        accept="image/*"
+                                        multiple
+                                        onChange={e => {
+                                            setNovasFotos(Array.from(e.target.files))
+                                        }}
+                                    />
+
+                                    <small>
+                                        Você pode selecionar várias fotos. Máximo de 5 MB por imagem.
+                                    </small>
+                                </div>
                             </div>
                         </section>
                         <button type="submit" className="btn-save-property">
