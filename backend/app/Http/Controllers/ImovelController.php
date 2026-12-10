@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Imovel;
 use App\Models\Foto;
+use Illuminate\Support\Facades\Storage;
 
 class ImovelController extends Controller
 {
@@ -15,8 +16,7 @@ class ImovelController extends Controller
         return response()->json($imoveis);
     }
 
-    
-public function store(Request $request)
+    public function store(Request $request)
 {
     $dados = $request->validate([
         'titulo' => 'required|string|max:255',
@@ -33,20 +33,25 @@ public function store(Request $request)
         'descricao' => 'nullable|string',
         'fotos' => 'nullable|array',
         'fotos.*' => 'image|mimes:jpeg,jpg,png,webp|max:5120',
+        'foto_principal' => 'nullable|integer|min:0',
     ]);
 
     $arquivos = $request->file('fotos', []);
 
-    unset($dados['fotos']);
+    unset($dados['fotos'], $dados['foto_principal']);
 
     $imovel = Imovel::create($dados);
 
-    foreach ($arquivos as $arquivo) {
+    $indicePrincipal = (int) $request->input('foto_principal', 0);
+
+    foreach ($arquivos as $indice => $arquivo) {
+
         $caminho = $arquivo->store('imoveis', 'public');
 
         Foto::create([
             'imovel_id' => $imovel->id,
             'caminho' => $caminho,
+            'principal' => $indice === $indicePrincipal,
         ]);
     }
 
@@ -54,7 +59,6 @@ public function store(Request $request)
 
     return response()->json($imovel, 201);
 }
-
 
     public function update(Request $request, $id)
 {
@@ -169,16 +173,24 @@ public function restaurar($id)
 // Excluir definitivamente
 public function excluirPermanentemente($id)
 {
-    $imovel = Imovel::onlyTrashed()->findOrFail($id);
+    $imovel = Imovel::onlyTrashed()
+        ->with('fotos')
+        ->findOrFail($id);
 
+    // Excluir os arquivos físicos das fotos
+    foreach ($imovel->fotos as $foto) {
+        Storage::disk('public')->delete($foto->caminho);
+    }
+
+    // Excluir os registros das fotos
     $imovel->fotos()->delete();
 
+    // Excluir definitivamente o imóvel
     $imovel->forceDelete();
 
     return response()->json([
         'mensagem' => 'Imóvel excluído definitivamente!'
     ]);
 }
-
 }
 

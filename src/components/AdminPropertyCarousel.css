@@ -1,33 +1,39 @@
+
 .admin-property-carousel {
     margin-top: 35px;
 }
 
-.admin-property-carousel h2 {
-    color: #173F3A;
-    font-size: 20px;
-    margin-bottom: 20px;
-}
-
+/* Lista de imóveis */
 .admin-property-list {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
 }
 
+/* Card */
 .admin-property-card {
     min-width: 0;
     background-color: white;
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid #e5eae7;
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
+.admin-property-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+/* Foto */
 .admin-property-card img {
+    display: block;
     width: 100%;
     height: 180px;
     object-fit: cover;
 }
 
+/* Informações */
 .admin-property-info {
     padding: 18px;
 }
@@ -35,13 +41,13 @@
 .admin-property-info h3 {
     color: #173F3A;
     font-size: 16px;
-    margin-bottom: 10px;
+    margin: 0 0 10px;
 }
 
 .admin-property-info p {
     color: #777;
     font-size: 14px;
-    margin-bottom: 12px;
+    margin: 0 0 12px;
 }
 
 .admin-property-info strong {
@@ -49,49 +55,35 @@
     font-size: 17px;
 }
 
-.carousel-controls {
+/* Botão editar */
+.admin-property-buttons {
+    margin-top: 18px;
+}
+
+.btn-edit {
     display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-bottom: 15px;
-}
-
-.carousel-controls button {
-    width: 36px;
-    height: 36px;
-    border: 1px solid #dce4e1;
-    border-radius: 50%;
-    background-color: white;
-    color: #173F3A;
-    font-size: 16px;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.carousel-controls button:hover {
-    background-color: #173F3A;
-    color: white;
-}
-
-.btn-load-more {
-    display: block;
-    margin: 30px auto 0;
-    padding: 12px 28px;
-    background-color: transparent;
-    color: #173F3A;
-    border: 1px solid #173F3A;
-    border-radius: 8px;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 15px;
+    border-radius: 7px;
     font-size: 14px;
     font-weight: 600;
+    text-decoration: none;
+    background-color: #173F3A;
+    color: white;
+    border: 1px solid #173F3A;
     cursor: pointer;
-    transition: 0.2s;
+    transition: background-color 0.2s;
 }
 
-.btn-load-more:hover {
-    background-color: #173F3A;
+.btn-edit:hover {
+    background-color: #245B53;
     color: white;
 }
 
+/* Controles de paginação */
 .pagination {
     display: flex;
     justify-content: center;
@@ -126,45 +118,10 @@
     font-size: 14px;
 }
 
-.admin-property-buttons {
-    display: flex;
-    gap: 10px;
-    margin-top: 18px;
-}
-
-.admin-property-buttons button {
-    flex: 1;
-    padding: 9px;
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.btn-edit {
-    background-color: #edf3f1;
-    color: #173F3A;
-    border: 1px solid #dce4e1;
-}
-
-.btn-edit:hover {
-    background-color: #dce9e5;
-}
-
-.btn-delete {
-    background-color: #fff1f1;
-    color: #b45b5b;
-    border: 1px solid #f0dada;
-}
-
-.btn-delete:hover {
-    background-color: #f9dddd;
-}
-
+/* Responsividade */
 @media (max-width: 768px) {
     .admin-property-list {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 

@@ -25,6 +25,9 @@ function AdminPropertyEdit() {
     const [fotosRemover, setFotosRemover] = useState([])
     const [novasFotos, setNovasFotos] = useState([])
     const [fotoPrincipal, setFotoPrincipal] = useState('')
+    const [modalExcluirAberto, setModalExcluirAberto] = useState(false)
+    const [excluindo, setExcluindo] = useState(false)
+    const [modalSucessoAberto, setModalSucessoAberto] = useState(false)
 
     useEffect(() => {
         fetch('http://localhost:8000/api/imoveis')
@@ -125,6 +128,44 @@ function AdminPropertyEdit() {
 
 
 
+    function excluirImovel() {
+        setExcluindo(true)
+
+        const cookie = document.cookie
+            .split('; ')
+            .find(linha => linha.startsWith('XSRF-TOKEN='))
+
+        const token = cookie
+            ? decodeURIComponent(cookie.split('=').slice(1).join('='))
+            : ''
+
+        fetch(`http://localhost:8000/api/imoveis/${id}`, {
+            method: 'DELETE',
+            credentials: 'include',
+            headers: {
+                'Accept': 'application/json',
+                'X-XSRF-TOKEN': token
+            }
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Erro ao excluir imóvel')
+                }
+
+                setModalExcluirAberto(false)
+                setModalSucessoAberto(true)
+            })
+            .catch(erro => {
+                console.error('Erro:', erro)
+                alert('Não foi possível excluir o imóvel.')
+            })
+            .finally(() => {
+                setExcluindo(false)
+            })
+    }
+
+
+
     if (carregando) {
         return <p>Carregando imóvel...</p>
     }
@@ -173,8 +214,7 @@ function AdminPropertyEdit() {
                                 <option value="">Selecione o tipo</option>
                                 <option value="casa">Casa</option>
                                 <option value="apartamento">Apartamento</option>
-                                <option value="terreno">Terreno</option>
-                                <option value="comercial">Comercial</option>
+                                <option value="sitio">Sítio</option>
                             </select>
                         </div>
 
@@ -376,11 +416,92 @@ function AdminPropertyEdit() {
                                 </div>
                             </div>
                         </section>
-                        <button type="submit" className="btn-save-property">
-                            Salvar alterações
-                        </button>
+                        <div className="edit-property-actions">
+
+                            <button
+                                type="button"
+                                className="btn-delete-property"
+                                onClick={() => setModalExcluirAberto(true)}
+                            >
+                                Excluir imóvel
+                            </button>
+
+                            <button type="submit" className="btn-save-property">
+                                Salvar alterações
+                            </button>
+
+                        </div>
                     </form>
                 </section>
+                {modalExcluirAberto && (
+                    <div className="delete-modal-overlay">
+                        <div className="delete-modal">
+
+                            <h2>Excluir imóvel?</h2>
+
+                            <p>
+                                Tem certeza de que deseja excluir este imóvel?
+                            </p>
+
+                            <p>
+                                O imóvel será movido para a lixeira e poderá ser
+                                restaurado durante 30 dias. Após esse período,
+                                será excluído definitivamente.
+                            </p>
+
+                            <div className="delete-modal-actions">
+
+                                <button
+                                    type="button"
+                                    className="btn-cancel-delete"
+                                    onClick={() => setModalExcluirAberto(false)}
+                                    disabled={excluindo}
+                                >
+                                    Cancelar
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="btn-confirm-delete"
+                                    onClick={excluirImovel}
+                                    disabled={excluindo}
+                                >
+                                    {excluindo ? 'Excluindo...' : 'Sim, excluir'}
+                                </button>
+
+                            </div>
+
+                        </div>
+                    </div>
+                )}
+
+                {modalSucessoAberto && (
+                    <div className="delete-modal-overlay">
+                        <div className="delete-modal success-delete-modal">
+
+                            <div className="success-delete-icon">
+                                ✓
+                            </div>
+
+                            <h2>Imóvel excluído com sucesso!</h2>
+
+                            <p>
+                                O imóvel foi movido para a lixeira e poderá ser restaurado.
+                            </p>
+
+                            <div className="delete-modal-actions">
+                                <button
+                                    type="button"
+                                    className="btn-confirm-delete"
+                                    onClick={() => navigate('/admin/imoveis')}
+                                >
+                                    Voltar para imóveis
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                )}
             </div>
         </main>
     )

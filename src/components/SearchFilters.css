@@ -1,3 +1,4 @@
+
 .filters-container {
     display: flex;
     flex-wrap: wrap;
@@ -13,9 +14,7 @@
 .filter-group {
     flex: 1 1 130px;
     min-width: 0;
-}
-
-.search-filters .filter-group {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -28,7 +27,6 @@
     color: #173F3A;
     white-space: nowrap;
 }
-
 
 .search-filters input,
 .search-filters select {
@@ -71,4 +69,19 @@
 .clear-filters:hover {
     background-color: #173F3A;
     color: white;
+}
+
+.filter-warning {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    z-index: 10;
+    background-color: #fff7ed;
+    color: #b45309;
+    border: 1px solid #fed7aa;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 11px;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
 }

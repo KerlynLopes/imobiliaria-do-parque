@@ -1,3 +1,4 @@
+
 import './AdminLogin.css'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -6,6 +7,7 @@ function AdminLogin() {
 
     const navigate = useNavigate()
     const [email, setEmail] = useState('')
+    const [senha, setSenha] = useState('')
 
     async function handleLogin(event) {
         event.preventDefault()
@@ -21,12 +23,12 @@ function AdminLogin() {
         }
 
         try {
-            // Primeiro, solicita o cookie de segurança do Sanctum
+            // Solicita o cookie CSRF necessário para a autenticação com Sanctum.
             await fetch('http://localhost:8000/sanctum/csrf-cookie', {
                 credentials: 'include'
             })
 
-            // Recupera o token CSRF armazenado no navegador
+            // Recupera o token CSRF armazenado nos cookies do navegador.
             const cookie = document.cookie
                 .split('; ')
                 .find(linha => linha.startsWith('XSRF-TOKEN='))
@@ -35,7 +37,7 @@ function AdminLogin() {
                 ? decodeURIComponent(cookie.split('=').slice(1).join('='))
                 : ''
 
-            // Envia as credenciais para o Laravel
+            // Envia as credenciais e o token de segurança para a API Laravel.
             const response = await fetch('http://localhost:8000/api/login', {
                 method: 'POST',
                 credentials: 'include',
@@ -55,6 +57,7 @@ function AdminLogin() {
             if (!response.ok) {
                 throw new Error(dados.mensagem || 'Erro ao realizar login.')
             }
+
             alert('Login realizado com sucesso!')
             navigate('/admin/imoveis')
 
@@ -63,8 +66,6 @@ function AdminLogin() {
             alert(erro.message || 'Não foi possível conectar ao servidor.')
         }
     }
-
-    const [senha, setSenha] = useState('')
 
     return (
         <main className="admin-login-page">

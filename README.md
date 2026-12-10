@@ -1,16 +1,51 @@
-# React + Vite
+# Imobiliária do Parque
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Sobre o projeto
 
-Currently, two official plugins are available:
+Imobiliária do Parque é uma aplicação web desenvolvida para uma imobiliária fictícia, com o propósito de facilitar a busca e a visualização de imóveis disponíveis para venda e aluguel.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+O projeto busca oferecer uma experiência simples, intuitiva e responsiva aos usuários, além de disponibilizar uma área administrativa para o gerenciamento dos anúncios imobiliários.
 
-## React Compiler
+## Objetivo
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+O objetivo do projeto é desenvolver uma aplicação web completa, integrando frontend e backend, colocando em prática conhecimentos de desenvolvimento de interfaces, criação de APIs, autenticação, manipulação de dados e integração com banco de dados.
 
-## Expanding the ESLint configuration
+## Funcionalidades
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Área pública
+- Visualização de imóveis disponíveis para venda e aluguel.
+- Busca e filtros por finalidade, cidade, bairro e tipo de imóvel.
+- Filtros por faixa de preço, quartos, banheiros e vagas.
+- Página de detalhes de cada imóvel.
+- Galeria de fotos dos imóveis.
+- Interface responsiva para diferentes dispositivos.
+
+### Área administrativa
+- Login para acesso administrativo.
+- Cadastro de novos imóveis.
+- Edição de informações dos imóveis.
+- Gerenciamento de fotos.
+- Listagem e pesquisa de imóveis cadastrados.
+- Exclusão e restauração de imóveis.
+- Lixeira com exclusão automática após 30 dias.
+- Exclusão permanente de imóveis.
+
+## Tecnologias utilizadas
+
+**Frontend**
+- React
+- JavaScript
+- Vite
+- React Router DOM
+- CSS3
+
+**Backend**
+- PHP
+- Laravel
+- Laravel Sanctum
+- API REST
+
+**Banco de dados**
+- MySQL
+
+---

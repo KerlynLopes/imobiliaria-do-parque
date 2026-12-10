@@ -47,6 +47,11 @@ function PropertyDetails() {
     }
 
     const fotos = imovel.fotos || []
+    function mudarFoto(direcao) {
+        setFotoPrincipal(indiceAtual => {
+            return (indiceAtual + direcao + fotos.length) % fotos.length
+        })
+    }
 
     return (
         <main className="property-details">
@@ -64,7 +69,62 @@ function PropertyDetails() {
 
                 {fotos.length > 0 ? (
                     <>
-                        <div className="main-photo">
+                        {/* Galeria para desktop */}
+                        <div className="desktop-gallery">
+                            <div className="main-photo">
+                                <img
+                                    src={`http://localhost:8000/storage/${fotos[fotoPrincipal].caminho}`}
+                                    alt={imovel.titulo}
+                                    onClick={() => {
+                                        setFotoModal(fotoPrincipal)
+                                        setModalAberto(true)
+                                    }}
+                                />
+                            </div>
+
+                            <div className="secondary-photos">
+                                {fotos.slice(1, 3).map((foto, index) => {
+                                    const indiceReal = index + 1
+                                    const fotosOcultas = fotos.length - 3
+
+                                    return (
+                                        <div
+                                            key={foto.id}
+                                            className="secondary-photo-item"
+                                            onClick={() => {
+                                                setFotoModal(indiceReal)
+                                                setFotoPrincipal(indiceReal)
+                                                setModalAberto(true)
+                                            }}
+                                        >
+                                            <img
+                                                src={`http://localhost:8000/storage/${foto.caminho}`}
+                                                alt={imovel.titulo}
+                                            />
+
+                                            {index === 1 && fotosOcultas > 0 && (
+                                                <div className="more-photos">
+                                                    +{fotosOcultas}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Galeria para celular */}
+                        <div className="mobile-gallery">
+
+                            <button
+                                type="button"
+                                className="gallery-arrow gallery-arrow-left"
+                                onClick={() => mudarFoto(-1)}
+                                aria-label="Foto anterior"
+                            >
+                                &#10094;
+                            </button>
+
                             <img
                                 src={`http://localhost:8000/storage/${fotos[fotoPrincipal].caminho}`}
                                 alt={imovel.titulo}
@@ -73,36 +133,20 @@ function PropertyDetails() {
                                     setModalAberto(true)
                                 }}
                             />
-                        </div>
 
-                        <div className="secondary-photos">
-                            {fotos.slice(1, 3).map((foto, index) => {
-                                const indiceReal = index + 1
-                                const fotosOcultas = fotos.length - 3
+                            <button
+                                type="button"
+                                className="gallery-arrow gallery-arrow-right"
+                                onClick={() => mudarFoto(1)}
+                                aria-label="Próxima foto"
+                            >
+                                &#10095;
+                            </button>
 
-                                return (
-                                    <div
-                                        key={foto.id}
-                                        className="secondary-photo-item"
-                                        onClick={() => {
-                                            setFotoModal(indiceReal)
-                                            setFotoPrincipal(indiceReal)
-                                            setModalAberto(true)
-                                        }}
-                                    >
-                                        <img
-                                            src={`http://localhost:8000/storage/${foto.caminho}`}
-                                            alt={imovel.titulo}
-                                        />
+                            <span className="gallery-counter">
+                                {fotoPrincipal + 1} / {fotos.length}
+                            </span>
 
-                                        {index === 1 && fotosOcultas > 0 && (
-                                            <div className="more-photos">
-                                                +{fotosOcultas}
-                                            </div>
-                                        )}
-                                    </div>
-                                )
-                            })}
                         </div>
                     </>
                 ) : (
@@ -110,7 +154,6 @@ function PropertyDetails() {
                 )}
 
             </section>
-
 
             <section className="property-info">
 
@@ -120,11 +163,15 @@ function PropertyDetails() {
                         <p>{imovel.bairro}, {imovel.cidade}</p>
                     </div>
 
-                    <h2>
+                    <h2 className="property-detail-price">
                         {Number(imovel.preco).toLocaleString('pt-BR', {
                             style: 'currency',
                             currency: 'BRL'
                         })}
+
+                        {imovel.finalidade === 'aluguel' && (
+                            <span className="price-period">/mês</span>
+                        )}
                     </h2>
                 </div>
 

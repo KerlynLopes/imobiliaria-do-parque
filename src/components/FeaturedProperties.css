@@ -39,3 +39,87 @@
     border-radius: 8px;
     display: block;
 }
+
+.property-card-image {
+    position: relative;
+    width: 100%;
+}
+
+.property-card-image a {
+    display: block;
+}
+
+.card-gallery-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.45);
+    color: #000;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-gallery-arrow span {
+    display: block;
+    color: #000;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.card-gallery-arrow:hover {
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.card-arrow-left {
+    left: 10px;
+}
+
+.card-arrow-right {
+    right: 10px;
+}
+
+@media (max-width: 768px) {
+
+    .featured-properties {
+        padding: 30px 15px;
+    }
+
+    .featured-properties h2 {
+        font-size: 23px;
+        margin-bottom: 20px;
+    }
+
+    .properties-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        overflow-x: visible;
+        padding-bottom: 0;
+    }
+
+    .property-card {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 15px;
+    }
+
+    .property-image {
+        height: 220px;
+    }
+
+    .card-gallery-arrow {
+        width: 32px;
+        height: 32px;
+    }
+
+}

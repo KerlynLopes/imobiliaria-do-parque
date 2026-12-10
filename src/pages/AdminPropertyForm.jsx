@@ -7,7 +7,8 @@ function AdminPropertyForm() {
     const navigate = useNavigate()
 
     const [salvando, setSalvando] = useState(false)
-    const [fotos, setFotos] = useState([1])
+    const [fotos, setFotos] = useState([])
+    const [fotoPrincipal, setFotoPrincipal] = useState(null)
 
     const [imovel, setImovel] = useState({
         titulo: '',
@@ -38,6 +39,29 @@ function AdminPropertyForm() {
         }
     }
 
+    function selecionarFotos(e) {
+        const arquivos = Array.from(e.target.files)
+
+        const novasFotos = arquivos.map(arquivo => ({
+            id: `${Date.now()}-${Math.random()}`,
+            arquivo: arquivo,
+            preview: URL.createObjectURL(arquivo)
+        }))
+
+        setFotos(fotosAtuais => {
+            const atualizadas = [...fotosAtuais, ...novasFotos]
+
+            if (!fotoPrincipal && atualizadas.length > 0) {
+                setFotoPrincipal(atualizadas[0].id)
+            }
+
+            return atualizadas
+        })
+
+        // Permite selecionar novamente o mesmo arquivo
+        e.target.value = ''
+    }
+
     function cadastrarImovel(e) {
         e.preventDefault()
 
@@ -51,11 +75,11 @@ function AdminPropertyForm() {
             formulario.append(chave, valor)
         })
 
-        fotos.forEach((foto) => {
-            const arquivo = document.getElementById(`foto-${foto}`)?.files[0]
+        fotos.forEach((foto, index) => {
+            formulario.append('fotos[]', foto.arquivo)
 
-            if (arquivo) {
-                formulario.append('fotos[]', arquivo)
+            if (foto.id === fotoPrincipal) {
+                formulario.append('foto_principal', index)
             }
         })
 
@@ -112,7 +136,10 @@ function AdminPropertyForm() {
                     descricao: ''
                 })
 
-                setFotos([Date.now()])
+                fotos.forEach(foto => URL.revokeObjectURL(foto.preview))
+
+                setFotos([])
+                setFotoPrincipal(null)
             })
             .catch(erro => {
                 console.error('Erro:', erro)
@@ -169,8 +196,7 @@ function AdminPropertyForm() {
                                 <option value="">Selecione o tipo</option>
                                 <option value="casa">Casa</option>
                                 <option value="apartamento">Apartamento</option>
-                                <option value="terreno">Terreno</option>
-                                <option value="comercial">Comercial</option>
+                                <option value="sitio">Sítio</option>
                             </select>
                         </div>
 
@@ -319,39 +345,71 @@ function AdminPropertyForm() {
                             </div>
 
                             <div className="form-group">
-                                <label>Fotos do imóvel</label>
+                                <label htmlFor="fotos-imovel">Fotos do imóvel</label>
 
-                                {fotos.map((foto, index) => (
-                                    <div className="photo-input-group" key={foto}>
-                                        <div className="form-group">
-                                            <label htmlFor={`foto-${foto}`}>
-                                                Foto {index + 1}
-                                            </label>
+                                <input
+                                    type="file"
+                                    id="fotos-imovel"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    multiple
+                                    onChange={selecionarFotos}
+                                />
 
-                                            <input
-                                                type="file"
-                                                id={`foto-${foto}`}
-                                                accept="image/*"
+                                <small className="character-counter">
+                                    Você pode selecionar várias fotos de uma só vez.
+                                </small>
+
+                                <div className="photo-preview-grid">
+                                    {fotos.map((foto) => (
+                                        <div className="photo-preview-card" key={foto.id}>
+
+                                            <img
+                                                src={foto.preview}
+                                                alt="Pré-visualização do imóvel"
                                             />
+
+                                            {fotoPrincipal === foto.id && (
+                                                <span className="photo-main-badge">
+                                                    Foto principal
+                                                </span>
+                                            )}
+
+                                            <button
+                                                type="button"
+                                                className="btn-set-main-photo"
+                                                onClick={() => setFotoPrincipal(foto.id)}
+                                                disabled={fotoPrincipal === foto.id}
+                                            >
+                                                {fotoPrincipal === foto.id
+                                                    ? 'Principal'
+                                                    : 'Definir como principal'}
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="btn-remove-photo"
+                                                onClick={() => {
+                                                    URL.revokeObjectURL(foto.preview)
+
+                                                    setFotos(fotosAtuais =>
+                                                        fotosAtuais.filter(item => item.id !== foto.id)
+                                                    )
+
+                                                    if (fotoPrincipal === foto.id) {
+                                                        const restante = fotos.filter(
+                                                            item => item.id !== foto.id
+                                                        )
+
+                                                        setFotoPrincipal(restante[0]?.id || null)
+                                                    }
+                                                }}
+                                            >
+                                                Remover foto
+                                            </button>
+
                                         </div>
-
-                                        <button
-                                            type="button"
-                                            className="btn-remove-photo"
-                                            onClick={() => setFotos(fotos.filter(item => item !== foto))}
-                                        >
-                                            ×
-                                        </button>
-                                    </div>
-                                ))}
-
-                                <button
-                                    type="button"
-                                    className="btn-add-photo"
-                                    onClick={() => setFotos([...fotos, Math.max(0, ...fotos) + 1])}
-                                >
-                                    +
-                                </button>
+                                    ))}
+                                </div>
                             </div>
                         </section>
 

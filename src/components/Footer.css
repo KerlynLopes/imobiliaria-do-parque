@@ -1,3 +1,4 @@
+
 .footer {
     background-color: #173F3A;
     color: white;
@@ -40,6 +41,7 @@
     color: #d5e1dc;
     font-size: 14px;
     font-weight: normal;
+    text-decoration: none;
 }
 
 .footer-links a:hover {
@@ -86,7 +88,6 @@
     .footer-links {
         flex: 1 1 200px;
     }
-
 }
 
 /* Celulares */

@@ -1,3 +1,4 @@
+
 .admin-properties-page {
     min-height: 100vh;
     background-color: #f5f6f4;
@@ -20,9 +21,24 @@
     font-size: 14px;
 }
 
+.property-price {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    justify-content: center;
+    text-align: center;
+}
+
+.price-period {
+    font-size: 13px;
+    font-weight: 500;
+    color: #666;
+}
+
 .admin-properties-actions {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 15px;
     margin-top: 30px;
 }
@@ -54,14 +70,6 @@
     background-color: #24564e;
 }
 
-.admin-properties-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 15px;
-    margin-top: 30px;
-}
-
 .admin-properties-actions input {
     width: 100%;
     box-sizing: border-box;
@@ -91,4 +99,230 @@
     border: 1px solid #dce4e1;
     border-radius: 8px;
     outline: none;
+}
+
+/* Botão da lixeira */
+.admin-trash-action {
+    display: flex;
+    justify-content: center;
+    margin: 35px 0;
+}
+
+.btn-open-trash {
+    background-color: #173F3A;
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-open-trash:hover {
+    background-color: #245B53;
+}
+
+/* Fundo do modal */
+.trash-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+/* Janela do modal */
+.trash-modal {
+    position: relative;
+    background-color: white;
+    width: 100%;
+    max-width: 850px;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.trash-modal h2 {
+    color: #173F3A;
+    font-size: 24px;
+    margin: 0 0 8px;
+}
+
+.trash-modal > p {
+    color: #666;
+    margin-bottom: 25px;
+}
+
+/* Botão fechar */
+.btn-close-trash {
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    background: none;
+    border: none;
+    font-size: 30px;
+    color: #555;
+    cursor: pointer;
+}
+
+.btn-close-trash:hover {
+    color: #173F3A;
+}
+
+/* Conteúdo da lixeira */
+.trash-modal-content {
+    min-height: 120px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    border: 1px dashed #ccc;
+    border-radius: 8px;
+    color: #777;
+    text-align: center;
+    padding: 15px;
+}
+
+/* Lista de imóveis na lixeira */
+.trash-property-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    width: 100%;
+}
+
+/* Card do imóvel excluído */
+.trash-property-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    background-color: #fff;
+    min-width: 0;
+}
+
+/* Imagem do imóvel */
+.trash-property-card img {
+    width: 105px;
+    min-width: 105px;
+    height: 105px;
+    object-fit: cover;
+    border-radius: 7px;
+}
+
+/* Informações do imóvel */
+.trash-property-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+}
+
+.trash-property-info h3 {
+    color: #173F3A;
+    font-size: 15px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.trash-property-info p {
+    color: #666;
+    font-size: 13px;
+    margin: 0;
+}
+
+.trash-property-info strong {
+    color: #222;
+    font-size: 14px;
+}
+
+/* Ações dos imóveis na lixeira */
+.trash-property-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+/* Botões restaurar e excluir definitivamente */
+.btn-restore-property,
+.btn-delete-permanently {
+    width: 145px;
+    min-height: 34px;
+    box-sizing: border-box;
+    color: white;
+    border: none;
+    padding: 8px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.2s;
+}
+
+/* Restaurar */
+.btn-restore-property {
+    background-color: #173F3A;
+}
+
+.btn-restore-property:hover {
+    background-color: #245B53;
+}
+
+/* Excluir definitivamente */
+.btn-delete-permanently {
+    background-color: #a83232;
+}
+
+.btn-delete-permanently:hover {
+    background-color: #842626;
+}
+
+/* Botões desabilitados */
+.btn-restore-property:disabled,
+.btn-delete-permanently:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Responsividade */
+@media (max-width: 650px) {
+    .trash-modal {
+        padding: 25px 18px;
+    }
+
+    .trash-modal h2 {
+        font-size: 21px;
+    }
+
+    .trash-property-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 400px) {
+    .trash-property-card {
+        align-items: flex-start;
+    }
+
+    .trash-property-card img {
+        width: 85px;
+        min-width: 85px;
+        height: 90px;
+    }
+
+    .trash-property-actions {
+        flex-direction: column;
+    }
 }
